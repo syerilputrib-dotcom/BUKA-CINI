@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Untuk Kamu, 07 Januari — 6 Tahun Bersama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDF8F3',
+            creamDark: '#F6EDE4',
+            cardSurface: '#FFFBF7',
+            dustyRose: '#D8A0A6',
+            roseDeep: '#B5747B',
+            softPeach: '#F3D5C1',
+            espresso: '#4A3531',
+            mutedText: '#7A5C56',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: #FDF8F3;
+      color: #4A3531;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* Background partikel / kelopak jatuh */
+    #petals-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Animasi Envelope Intro - Responsif HP */
+    .envelope-wrapper {
+      perspective: 1000px;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(86vw, 340px);
+      height: min(56vw, 220px);
+      background: #F3D5C1;
+      border-radius: 14px;
+      box-shadow: 0 20px 42px -12px rgba(74, 53, 49, 0.18);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #EBC3AA;
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #F0CCB5;
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+      border-bottom-left-radius: 14px;
+      border-top-left-radius: 14px;
+    }
+
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #EAC2AA;
+      clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+      border-bottom-right-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      background: #F6DAC8;
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      z-index: 3;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+    }
+
+    .envelope-letter {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 8%;
+      height: 82%;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(74, 53, 49, 0.08);
+      z-index: 2;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .envelope.open .envelope-letter {
+      transform: translateY(-66%);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      background: radial-gradient(circle at 30% 30%, #D8A0A6, #A8646B);
+      border-radius: 9999px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(74, 53, 49, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      pointer-events: none;
+    }
+
+    /* Scroll Fade In */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tipografi Paragraf Surat yang Lega & Nyaman di HP */
+    .letter-body p {
+      font-size: 15px;
+      line-height: 1.75;
+      text-align: left;
+      margin-bottom: 1.15rem;
+      color: #4A3531;
+      font-weight: 400;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (min-width: 640px) {
+      .letter-body p {
+        font-size: 16px;
+        line-height: 1.8;
+      }
+    }
+
+    /* Accordion / Expandable Cards untuk Ruang Aman Kita (Anti Terpotong di HP) */
+    .commit-card .commit-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      opacity: 0;
+    }
+
+    .commit-card .commit-body-inner {
+      overflow: hidden;
+    }
+
+    .commit-card.active .commit-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .commit-card .commit-chevron {
+      transition: transform 0.35s ease;
+    }
+
+    .commit-card.active .commit-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Touch-friendly button base */
+    .touch-btn {
+      min-height: 48px;
+      padding: 14px 28px;
+    }
+
+    /* Subtle float animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* Bounce lembut untuk panah scroll */
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+
+    .bounce-soft {
+      animation: bounceSoft 2.2s ease-in-out infinite;
+    }
+
+    /* Heart burst confetti */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: burstUp 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstUp {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-softPeach selection:text-espresso">
+
+  <!-- Canvas Kelopak Bunga Lembut -->
+  <canvas id="petals-canvas"></canvas>
+
+  <!-- LAYAR PEMBUKA: AMPLOP SURAT -->
+  <section id="envelope-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center bg-cream px-5 transition-all duration-1000 ease-out">
+    <div class="text-center mb-8 max-w-sm">
+      <p class="text-[11px] uppercase tracking-[0.26em] text-roseDeep font-medium mb-2.5">07 Januari &middot; 6 Tahun Bersama</p>
+      <h1 class="font-serif text-[28px] sm:text-4xl font-semibold text-espresso leading-snug">
+        terimakasih sudah masih <span class="italic font-medium text-dustyRose">tinggal di sini</span>
+      </h1>
+    </div>
+
+    <div class="envelope-wrapper float-slow">
+      <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Buka Pesanku">
+        <div class="envelope-flap"></div>
+        <div class="envelope-letter">
+          <p class="font-serif italic text-xl text-espresso mb-1">First of all,</p>
+          <p class="text-xs text-mutedText leading-relaxed">i love you &hearts;</p>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-bottom"></div>
+        <div class="wax-seal">
+          <svg class="w-5 h-5 text-cream" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <button id="open-btn" class="touch-btn mt-9 rounded-full bg-dustyRose text-white text-sm font-medium tracking-wide hover:bg-roseDeep transition-all duration-300 shadow-md hover:shadow-lg active:scale-95">
+      Buka Pesanku
+    </button>
+  </section>
+
+  <!-- KONTEN UTAMA (Centered intimate mobile letter column: max-width 580px) -->
+  <main id="main-content" class="relative z-10 w-full max-w-[580px] mx-auto px-4 sm:px-5 py-12 sm:py-20 opacity-0 pointer-events-none transition-opacity duration-1000">
+
+    <!-- 1. Opening / Header -->
+    <header class="text-center mb-12 sm:mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-softPeach/45 border border-dustyRose/40 text-[11px] tracking-[0.2em] uppercase text-roseDeep font-medium mb-5">
+        <span class="w-1.5 h-1.5 rounded-full bg-dustyRose"></span>
+        07 Januari &middot; 6th Anniversary Soon
+      </div>
+
+      <h2 class="font-serif text-[30px] sm:text-4xl font-semibold text-espresso leading-[1.25] mb-5 px-1">
+        terimakasih sudah masih tinggal di sini
+      </h2>
+
+      <div class="bg-cardSurface/95 border border-softPeach/80 rounded-2xl px-5 py-4 shadow-sm text-left sm:text-center">
+        <p class="text-[14px] sm:text-[14.5px] leading-[1.7] text-mutedText">
+          aku buat ini dari AI soalnya aku gk pinter ngedit di carrd atau canva jadi jangan diliat gambarnya ya, liat aja isinya — first of all, i love you
+        </p>
+      </div>
+
+      <a href="#main-letter" class="inline-flex flex-col items-center gap-1.5 mt-8 text-roseDeep hover:text-espresso transition-colors bounce-soft">
+        <span class="text-xs font-medium tracking-wide">next lihat dibawah ini</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </a>
+    </header>
+
+    <!-- 2. Main Letter Card -->
+    <section id="main-letter" class="reveal bg-[#FFFFFF] border border-softPeach rounded-3xl px-5 py-7 sm:px-9 sm:py-10 shadow-[0_14px_38px_-18px_rgba(74,53,49,0.14)] mb-12 sm:mb-16 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-36 h-36 bg-dustyRose/15 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl pointer-events-none"></div>
+
+      <p class="font-serif italic text-[22px] sm:text-[26px] text-espresso leading-snug mb-6 text-left">
+        Dear my baby, sayangku, cintaku, hidupku...
+      </p>
+
+      <div class="letter-body">
+        <p>
+          Aku tahu akhir-akhir ini aku udah bikin kamu capek. Aku bener-bener minta maaf karena terlalu gampang panik, lompat ke kesimpulan sendiri, dan malah berkonfrontasi tanpa bukti yang jelas. Niat aku mungkin karena takut kehilangan kamu, tapi caranya jelas salah dan bikin kamu merasa terpojok.
+        </p>
+
+        <p>
+          Kalau aku menengok lagi ke belakang, 6 tahun bukan waktu yang sebentar. Aku ingat bagaimana kita bertahan melewati masa LDR, hangat dan romantisnya tahun ke-4 saat akhirnya kita bisa ketemu dan hidup bersama, sampai hari ini di mana kamu tetap memilih pulang ke aku meski di luar sana ada banyak hal dan banyak orang.
+        </p>
+
+        <p>
+          Aku menghargai kesabaran dan kesetiaanmu—bahkan ketika energimu terkuras dan kamu tetap memilih bertahan meski sedang capek. Aku nggak mau lagi jadi alasan kamu harus terus-menerus membela diri atau mengalah hanya supaya kita cepat selesai ribut.
+        </p>
+
+        <p>
+          Kamu pantas mendapatkan hubungan yang terasa aman, tenang, dan bisa diajak bicara baik-baik. Aku masih ingin belajar jadi tempat pulang yang lebih dewasa buat kamu.
+        </p>
+
+        <p>
+          Dan kalo diingat ingat lagi, aku selalu tanya hal yg konteksnya sama, kyk... &quot;kamu inget gk sih kapan terakhir kali kamu blablabla?&quot; aku lupa untuk tanya diri sendiri, &quot;kapan ya aku terakhir kali melakukan hal yg manis buat kamu? kapan ya aku terakhir kali bilang (happy monthisarry sayang) yg aku inget semuanya kamu mulai duluan.&quot;
+        </p>
+
+        <p>
+          Kesalahan memang harus kita diskusikan, tapi kita—aku—lupa mendiskusikan hal hal yg lucu dan sweet juga. Jadi mungkin ini hadiah pertamaku untuk anniversary kita nanti yg ke 6, tgl 07 Januari. Aku masih inget, dan aku bersyukur aku ada di titik memohon sama kamu untuk sadar seberapa salahnya aku.
+        </p>
+      </div>
+
+      <div class="mt-8 pt-5 border-t border-creamDark flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-left">
+        <div>
+          <p class="font-serif italic text-[21px] sm:text-2xl text-espresso leading-snug">
+            Sincerely... Pasanganmu yg masih belajar.
+          </p>
+        </div>
+        <div class="text-xs text-mutedText/80 shrink-0">07 Januari &middot; 6th Anniversary</div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Commitment Section ("komitmen kecil ke depan / ruang aman kita") -->
+    <section class="mb-12 sm:mb-16 reveal">
+      <div class="text-center mb-7">
+        <h3 class="font-serif text-[24px] sm:text-[28px] font-semibold text-espresso leading-snug mb-1.5">
+          komitmen kecil ke depan / ruang aman kita
+        </h3>
+        <p class="text-xs sm:text-sm text-roseDeep font-medium">(kartunya di klik yaa)</p>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <!-- Card 1 -->
+        <button type="button" class="commit-card w-full text-left bg-cardSurface border border-softPeach rounded-2xl p-5 shadow-sm transition-all duration-300 hover:border-dustyRose focus:outline-none focus:ring-2 focus:ring-dustyRose/40 active:scale-[0.99]">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-softPeach/50 flex items-center justify-center text-roseDeep mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-serif text-[18px] sm:text-[19px] font-semibold text-espresso leading-snug">
+                  1. Bicara Baik-Baik, Bukan Menuduh
+                </h4>
+                <p class="text-xs sm:text-[13px] text-roseDeep font-medium mt-1">
+                  Tanya dulu, bukan menuduh
+                </p>
+              </div>
+            </div>
+            <svg class="commit-chevron w-5 h-5 text-mutedText shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+          <div class="commit-body">
+            <div class="commit-body-inner">
+              <p class="mt-4 pt-4 border-t border-creamDark text-[14.5px] sm:text-[15px] leading-[1.7] text-espresso text-left">
+                Kalau ada hal yang bikin aku kaget atau nggak nyaman, aku akan sampaikan dengan kepala dingin dan minta penjelasan kamu—bukan langsung menyimpulkan yang buruk.
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <!-- Card 2 -->
+        <button type="button" class="commit-card w-full text-left bg-cardSurface border border-softPeach rounded-2xl p-5 shadow-sm transition-all duration-300 hover:border-dustyRose focus:outline-none focus:ring-2 focus:ring-dustyRose/40 active:scale-[0.99]">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-softPeach/50 flex items-center justify-center text-roseDeep mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-serif text-[18px] sm:text-[19px] font-semibold text-espresso leading-snug">
+                  2. Beri Ruang Saat Sama-Sama Capek
+                </h4>
+                <p class="text-xs sm:text-[13px] text-roseDeep font-medium mt-1">
+                  Jeda itu bukan menjauh
+                </p>
+              </div>
+            </div>
+            <svg class="commit-chevron w-5 h-5 text-mutedText shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+          <div class="commit-body">
+            <div class="commit-body-inner">
+              <p class="mt-4 pt-4 border-t border-creamDark text-[14.5px] sm:text-[15px] leading-[1.7] text-espresso text-left">
+                Saat salah satu dari kita lagi lelah, kita boleh ambil waktu tenang sebentar. Tidak perlu memaksa obrolan berat di tengah emosi yang masih panas. (Aku sangat menyesal tidak kasih kamu kesempatan ini sebelumnya)
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <!-- Card 3 -->
+        <button type="button" class="commit-card w-full text-left bg-cardSurface border border-softPeach rounded-2xl p-5 shadow-sm transition-all duration-300 hover:border-dustyRose focus:outline-none focus:ring-2 focus:ring-dustyRose/40 active:scale-[0.99]">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-softPeach/50 flex items-center justify-center text-roseDeep mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-serif text-[18px] sm:text-[19px] font-semibold text-espresso leading-snug">
+                  3. Percaya &amp; Saling Jaga Batas Bersama
+                </h4>
+                <p class="text-xs sm:text-[13px] text-roseDeep font-medium mt-1">
+                  Kita di tim yang sama
+                </p>
+              </div>
+            </div>
+            <svg class="commit-chevron w-5 h-5 text-mutedText shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+          <div class="commit-body">
+            <div class="commit-body-inner">
+              <p class="mt-4 pt-4 border-t border-creamDark text-[14.5px] sm:text-[15px] leading-[1.7] text-espresso text-left">
+                Batas sehat bukan beban satu pihak aja. Kita jaga rasa aman ini bareng-bareng dengan saling menghargai, saling jujur, dan tetap memberi kepercayaan.
+              </p>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Closing Note & Final Button -->
+    <section class="reveal bg-cardSurface border border-dustyRose/45 rounded-3xl px-5 py-7 sm:px-8 sm:py-9 shadow-sm mb-8 text-left">
+      <p class="text-[15px] sm:text-[15.5px] leading-[1.75] text-espresso">
+        Aku menulis ini di kantor untuk membuktikan kamu gk bisa aku lupakan sebentar aja bahkan untuk ngelakuin job yg harus aku lakuin. Like... i still have so many hopes that you give to me... dengan kamu bilang kamu masih mau sama aku, aku udh dapet semuanya, aku udh dapet lebih dari yg pernah aku tanya. Tapi tetap rasanya malah kurang banyak, aku minta maaf untuk jadi orang yg sangat amat greedy for ur love.
+      </p>
+    </section>
+
+    <section class="reveal text-center bg-creamDark/80 border border-softPeach rounded-3xl px-5 py-8 sm:px-8 sm:py-10">
+      <button id="forgive-btn" class="touch-btn w-full rounded-full bg-espresso text-cream text-[14.5px] sm:text-[15px] font-medium leading-snug tracking-wide hover:bg-roseDeep transition-all duration-300 shadow-lg hover:shadow-xl active:scale-[0.98] flex items-center justify-center">
+        klik ini untuk terima permintaan maaf aku hehe, pliijeeuuu :3
+      </button>
+
+      <!-- Hidden Message Revealed After Clicking -->
+      <div id="response-box" class="hidden mt-7 p-6 rounded-2xl bg-[#FFFFFF] border border-dustyRose/60 shadow-md transition-all duration-700 text-left sm:text-center">
+        <p class="font-serif italic text-[19px] sm:text-[21px] text-espresso leading-[1.6]">
+          Terima kasih, sayang. udah menerima maaf aku and the last but not least i love you in every language in this world could exist and in every word to describe it
+        </p>
+        <div class="mt-5 text-center">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-softPeach/50 text-xs font-medium text-roseDeep tracking-wide">
+            07 Januari &mdash; Happy 6th Anniversary (soon) &hearts;
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center mt-10 text-xs text-mutedText/75">
+      Dibuat di kantor dengan sepenuh hati &middot; 07 Januari &hearts;
+    </footer>
+  </main>
+
+  <script>
+    // 1. Logika Pembuka Amplop
+    const envelope = document.getElementById('envelope');
+    const openBtn = document.getElementById('open-btn');
+    const envelopeScreen = document.getElementById('envelope-screen');
+    const mainContent = document.getElementById('main-content');
+    let isOpened = false;
+
+    function openEnvelope() {
+      if (isOpened) return;
+      isOpened = true;
+      envelope.classList.add('open');
+      openBtn.style.opacity = '0';
+      openBtn.style.pointerEvents = 'none';
+
+      setTimeout(() => {
+        envelopeScreen.style.opacity = '0';
+        envelopeScreen.style.transform = 'scale(1.03)';
+        envelopeScreen.style.pointerEvents = 'none';
+
+        mainContent.classList.remove('opacity-0', 'pointer-events-none');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        checkReveals();
+      }, 1300);
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    openBtn.addEventListener('click', openEnvelope);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    // 2. Animasi Reveal Saat Scroll
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    function checkReveals() {
+      revealEls.forEach((el) => observer.observe(el));
+    }
+
+    // 3. Accordion / Expandable Cards 'Ruang Aman Kita'
+    document.querySelectorAll('.commit-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('active');
+      });
+    });
+
+    // 4. Tombol Terima Permintaan Maaf + Animasi Hati Confetti
+    const forgiveBtn = document.getElementById('forgive-btn');
+    const responseBox = document.getElementById('response-box');
+
+    function spawnHearts(originX, originY) {
+      const colors = ['#D8A0A6', '#F3D5C1', '#B5747B', '#EBC3AA', '#4A3531'];
+      const count = 28;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart';
+        const size = 12 + Math.random() * 14;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const tx = (Math.random() - 0.5) * 300;
+        const ty = -(140 + Math.random() * 230);
+        const rot = (Math.random() - 0.5) * 90;
+
+        el.style.left = `${originX}px`;
+        el.style.top = `${originY}px`;
+        el.style.setProperty('--tx', `${tx}px`);
+        el.style.setProperty('--ty', `${ty}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+      }
+    }
+
+    forgiveBtn.addEventListener('click', () => {
+      const rect = forgiveBtn.getBoundingClientRect();
+      spawnHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      responseBox.classList.remove('hidden');
+      forgiveBtn.innerHTML = '<span>&hearts; Maaf Diterima &hearts;</span>';
+      forgiveBtn.classList.add('bg-dustyRose');
+      forgiveBtn.classList.remove('bg-espresso');
+      setTimeout(() => {
+        responseBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    });
+
+    // 5. Partikel Kelopak Bunga Lembut di Background
+    const canvas = document.getElementById('petals-canvas');
+    const ctx = canvas.getContext('2d');
+    let petals = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Petal {
+      constructor() {
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = initial ? Math.random() * canvas.height : -20;
+        this.size = 4 + Math.random() * 5;
+        this.isHeart = Math.random() > 0.68;
+        this.speedY = 0.4 + Math.random() * 0.6;
+        this.speedX = (Math.random() - 0.5) * 0.4;
+        this.sway = Math.random() * Math.PI * 2;
+        this.swaySpeed = 0.008 + Math.random() * 0.012;
+        this.opacity = 0.2 + Math.random() * 0.3;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.014;
+        this.color = Math.random() > 0.45 ? 'rgba(243, 213, 193,' : 'rgba(216, 160, 166,';
+      }
+
+      update() {
+        this.sway += this.swaySpeed;
+        this.x += this.speedX + Math.sin(this.sway) * 0.3;
+        this.y += this.speedY;
+        this.angle += this.spin;
+
+        if (this.y > canvas.height + 20 || this.x < -30 || this.x > canvas.width + 30) {
+          this.reset(false);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.fillStyle = `${this.color} ${this.opacity})`;
+
+        if (this.isHeart) {
+          const s = this.size * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(0, s * 0.4);
+          ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.2, 0, -s * 0.4);
+          ctx.bezierCurveTo(s * 0.5, -s * 1.2, s, -s * 0.4, 0, s * 0.4);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size, this.size * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function initPetals() {
+      resizeCanvas();
+      const count = window.innerWidth < 640 ? 18 : 28;
+      petals = Array.from({ length: count }, () => new Petal());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      petals.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      initPetals();
+      animate();
+    });
+  </script>
+</body>
+</html>
